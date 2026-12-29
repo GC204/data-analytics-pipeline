@@ -44,11 +44,15 @@ class PredictionResponse(BaseModel):
     model_type: str
     timestamp: str
 
+    model_config = {"protected_namespaces": ()}
+
 
 class TrainingRequest(BaseModel):
     """Request model for training."""
     target_column: str = Field(..., description="Name of target column")
     model_type: str = Field(default="regression", description="regression or classification")
+
+    model_config = {"protected_namespaces": ()}
 
 
 class TrainingResponse(BaseModel):
@@ -57,6 +61,8 @@ class TrainingResponse(BaseModel):
     metrics: Dict[str, Any]
     model_type: str
     rows_trained: int
+
+    model_config = {"protected_namespaces": ()}
 
 
 class IngestResponse(BaseModel):
