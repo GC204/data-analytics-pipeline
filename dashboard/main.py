@@ -1,5 +1,6 @@
 """Streamlit Dashboard - Data Analytics & ML Visualization"""
 
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -14,7 +15,7 @@ st.set_page_config(
     layout="wide",
 )
 
-API_URL = st.secrets.get("API_URL", "http://localhost:8000")
+API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 
 def api_get(endpoint: str) -> Optional[dict]:
