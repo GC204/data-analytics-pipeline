@@ -176,7 +176,11 @@ elif page == "3️⃣ Model Training":
                     st.json(result["metrics"])
                     st.info("👉 **Next:** Go to '4️⃣ Predictions' to make predictions on new data.")
                 else:
-                    st.error("❌ Training failed. Please check your target column and try again.")
+                    st.error("❌ Training failed. Possible causes:")
+                    st.write("• No data has been ingested yet — go to '1️⃣ Data Ingestion' first")
+                    st.write("• The target column name doesn't exist in the uploaded data")
+                    st.write("• Column names are lowercased with underscores (e.g., 'purchase_amount')")
+                    st.write("• Check the API server logs for detailed error messages")
 
         # Model status
         status = api_get("/model/status")
