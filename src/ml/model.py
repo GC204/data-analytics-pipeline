@@ -60,6 +60,11 @@ class MLModel:
                 else:
                     X[col] = 0
 
+        # Convert datetime columns to numeric (timestamp) for sklearn compatibility
+        datetime_cols = X.select_dtypes(include=["datetime64", "datetime64[ns]", "datetime64[us]"]).columns
+        for col in datetime_cols:
+            X[col] = X[col].astype("int64") // 10**9  # Convert to Unix timestamp seconds
+
         self.feature_columns = list(X.columns)
         return X.values, y.values
 
@@ -116,6 +121,11 @@ class MLModel:
                 X[col] = le.transform(X[col])
             else:
                 X[col] = 0
+
+        # Convert datetime columns to numeric (timestamp) for sklearn compatibility
+        datetime_cols = X.select_dtypes(include=["datetime64", "datetime64[ns]", "datetime64[us]"]).columns
+        for col in datetime_cols:
+            X[col] = X[col].astype("int64") // 10**9
 
         # Ensure same column order as training
         X = X[self.feature_columns]
