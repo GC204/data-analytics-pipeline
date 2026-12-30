@@ -70,8 +70,8 @@ class MLModel:
         X, y = self.prepare_features(df, target_column, fit_encoders=True)
 
         # Convert to numpy arrays to avoid PyArrow indexing issues with sklearn
-        X = X.to_numpy(dtype=float)
-        y = y.to_numpy()
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
 
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
