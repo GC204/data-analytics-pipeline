@@ -69,6 +69,10 @@ class MLModel:
 
         X, y = self.prepare_features(df, target_column, fit_encoders=True)
 
+        # Convert to numpy arrays to avoid PyArrow indexing issues with sklearn
+        X = X.to_numpy(dtype=float)
+        y = y.to_numpy()
+
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
         )
@@ -115,7 +119,7 @@ class MLModel:
 
         # Ensure same column order as training
         X = X[self.feature_columns]
-        return self.model.predict(X.values)
+        return self.model.predict(X.to_numpy(dtype=float))
 
     def save(self) -> None:
         """Save model to disk."""
