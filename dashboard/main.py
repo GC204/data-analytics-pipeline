@@ -18,11 +18,43 @@ st.set_page_config(
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
+# Try multiple possible API URLs for Docker/local flexibility
+API_URLS = [
+    os.getenv("API_URL", "http://localhost:8000"),
+    "http://api:8000",
+    "http://host.docker.internal:8000",
+    "http://127.0.0.1:8000",
+]
+# Remove duplicates while preserving order
+API_URLS = list(dict.fromkeys(API_URLS))
+
+# Detect which API URL works
+ACTIVE_API_URL = None
+
+
+def _detect_api_url() -> str:
+    """Find the first API URL that responds."""
+    global ACTIVE_API_URL
+    if ACTIVE_API_URL is not None:
+        return ACTIVE_API_URL
+    for url in API_URLS:
+        try:
+            response = requests.get(f"{url}/health", timeout=3)
+            if response.status_code == 200:
+                ACTIVE_API_URL = url
+                return url
+        except Exception:
+            continue
+    # Fall back to first option even if unreachable (error will show)
+    ACTIVE_API_URL = API_URLS[0]
+    return ACTIVE_API_URL
+
 
 def api_get(endpoint: str) -> Optional[dict]:
     """Make GET request to API."""
+    url = _detect_api_url()
     try:
-        response = requests.get(f"{API_URL}{endpoint}", timeout=10)
+        response = requests.get(f"{url}{endpoint}", timeout=10)
         if response.status_code == 200:
             return response.json()
         return None
@@ -32,16 +64,17 @@ def api_get(endpoint: str) -> Optional[dict]:
 
 def api_post(endpoint: str, json: dict = None, files: dict = None) -> Optional[dict]:
     """Make POST request to API."""
+    url = _detect_api_url()
     try:
         if files:
-            response = requests.post(f"{API_URL}{endpoint}", files=files, timeout=30)
+            response = requests.post(f"{url}{endpoint}", files=files, timeout=30)
         else:
-            response = requests.post(f"{API_URL}{endpoint}", json=json, timeout=30)
+            response = requests.post(f"{url}{endpoint}", json=json, timeout=30)
         if response.status_code in [200, 201]:
             return response.json()
         return None
     except Exception as e:
-        st.error(f"API error: {str(e)}")
+        st.error(f"API error at {url}: {str(e)}")
         return None
 
 
@@ -63,7 +96,17 @@ page = st.sidebar.radio(
     ["1️⃣ Data Ingestion", "2️⃣ Data Overview", "3️⃣ Model Training", "4️⃣ Predictions"],
 )
 
-# Progress indicator in sidebar
+# Detect which API URL is active
+active_api = _detect_api_url()
+
+st.sidebar.markdown("### 🔗 API Connection")
+if active_api:
+    st.sidebar.success(f"✅ Connected: {active_api}")
+else:
+    st.sidebar.error("❌ No API connection")
+    st.sidebar.info(f"Tried: {', '.join(API_URLS)}")
+
+st.sidebar.markdown("---")
 st.sidebar.markdown("### Pipeline Progress")
 progress_steps = [
     ("1️⃣ Data Ingestion", st.session_state.data_ingested),
