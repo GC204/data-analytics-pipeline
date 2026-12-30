@@ -89,11 +89,16 @@ class ETLPipeline:
 
 def get_data_summary(df: pd.DataFrame) -> Dict[str, Any]:
     """Generate summary statistics for a dataframe."""
+    desc = df.describe()
+    # Replace NaN/Inf with None for JSON compliance
+    desc = desc.replace([float('inf'), float('-inf')], None)
+    desc = desc.where(pd.notnull(desc), None)
+
     return {
         "row_count": len(df),
         "column_count": len(df.columns),
         "columns": list(df.columns),
         "dtypes": df.dtypes.astype(str).to_dict(),
         "missing_values": df.isnull().sum().to_dict(),
-        "numeric_summary": df.describe().to_dict() if len(df.select_dtypes(include=[np.number]).columns) > 0 else {},
+        "numeric_summary": desc.to_dict() if len(df.select_dtypes(include=[np.number]).columns) > 0 else {},
     }

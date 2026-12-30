@@ -139,6 +139,15 @@ async def train_model(request: TrainingRequest):
             detail=f"Target column '{request.target_column}' not found in data",
         )
 
+    # Regression requires numeric target
+    if request.model_type == "regression":
+        target_dtype = etl_pipeline.df[request.target_column].dtype
+        if not pd.api.types.is_numeric_dtype(target_dtype):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Target column '{request.target_column}' is '{target_dtype}' (text). Regression requires a numeric column. Use classification instead.",
+            )
+
     metrics = ml_model.train(etl_pipeline.df, request.target_column)
     ml_model.save()
 
